@@ -131,21 +131,13 @@ def solve_one(universe, masks):
     # any one subset summing to at most 1, so the weights of the
     # uncovered elements lower-bound the subsets still needed.
     # Built by starting from a uniform weight and raising elements
-    # one at a time until some subset through them is saturated;
-    # several starts and orders are tried and the heaviest kept.
-    orders = [list(range(n)), list(range(n - 1, -1, -1)),
-              sorted(range(n), key=lambda e: -len(by_elem[e]))]
-    seed = 123456789
-    for _ in range(5):
-        order = list(range(n))
-        for i in range(n - 1, 0, -1):
-            seed = (seed * 1103515245 + 12345) & 0x7FFFFFFF
-            j = seed % (i + 1)
-            order[i], order[j] = order[j], order[i]
-        orders.append(order)
+    # one at a time until some subset through them is saturated.
+    # Elements are already numbered rarest-first, which is the order
+    # the weights are raised in.
+    orders = [list(range(n))]
     best_w = None
     best_total = -1.0
-    for alpha in (0.0, 0.4, 0.7, 0.85, 1.0):
+    for alpha in (0.85,):
         base = alpha / max_size
         for order in orders:
             w = [base] * n
@@ -184,7 +176,7 @@ def solve_one(universe, masks):
     # Upper bound: plain greedy plus randomised greedy restarts with
     # a fixed seed, each cleaned of redundant subsets.
     upper = n + 1
-    for trial in range(25):
+    for trial in range(3):
         uncovered = full
         chosen = []
         state = 987654321 + trial * 2654435761
